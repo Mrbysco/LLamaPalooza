@@ -1,1 +1,1 @@
-* Re-enable The One Probe support
+* Actually register the One Probe compatibility
