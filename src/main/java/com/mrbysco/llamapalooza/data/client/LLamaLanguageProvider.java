@@ -1,6 +1,5 @@
 package com.mrbysco.llamapalooza.data.client;
 
-import com.mrbysco.llamapalooza.LlamaPalooza;
 import com.mrbysco.llamapalooza.registry.LLamaRegistry;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -8,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class LLamaLanguageProvider extends LanguageProvider {
 	public LLamaLanguageProvider(PackOutput packOutput) {
-		super(packOutput, LlamaPalooza.MOD_ID, "en_us");
+		super(packOutput, "en_us");
 	}
 
 	@Override

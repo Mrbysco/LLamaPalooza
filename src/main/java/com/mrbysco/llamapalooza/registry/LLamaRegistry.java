@@ -15,6 +15,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -25,7 +26,7 @@ public class LLamaRegistry {
 	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, LlamaPalooza.MOD_ID);
 	public static final DeferredRegister.Entities ENTITY_TYPES = DeferredRegister.createEntities(LlamaPalooza.MOD_ID);
 
-	public static final Supplier<EntityType<LootLlama>> LOOT_LLAMA = ENTITY_TYPES.registerEntityType("loot_llama",
+	public static final DeferredHolder<EntityType<?>, EntityType<LootLlama>> LOOT_LLAMA = ENTITY_TYPES.registerEntityType("loot_llama",
 			LootLlama::new,
 			MobCategory.CREATURE,
 			builder -> builder
@@ -35,7 +36,7 @@ public class LLamaRegistry {
 					.clientTrackingRange(10)
 	);
 
-	public static final Supplier<EntityType<LlamaItemSpit>> ITEM_SPIT = ENTITY_TYPES.registerEntityType("item_spit",
+	public static final DeferredHolder<EntityType<?>, EntityType<LlamaItemSpit>> ITEM_SPIT = ENTITY_TYPES.registerEntityType("item_spit",
 			LlamaItemSpit::new,
 			MobCategory.MISC,
 			builder -> builder
@@ -46,7 +47,7 @@ public class LLamaRegistry {
 	);
 
 	public static final DeferredItem<LootLlamaSpawnEgg> LOOT_LLAMA_SPAWN_EGG = ITEMS.registerItem("loot_llama_spawn_egg", LootLlamaSpawnEgg::new, () ->
-			new Item.Properties().spawnEgg(LLamaRegistry.LOOT_LLAMA.get()));
+			new Item.Properties().spawns(LLamaRegistry.LOOT_LLAMA.get()));
 
 	public static final Supplier<CreativeModeTab> TAB = CREATIVE_MODE_TABS.register("tab", () -> CreativeModeTab.builder()
 			.icon(() -> new ItemStack(LLamaRegistry.LOOT_LLAMA_SPAWN_EGG.get()))

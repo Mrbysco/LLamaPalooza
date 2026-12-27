@@ -2,6 +2,7 @@ package com.mrbysco.llamapalooza.data.server;
 
 import com.mrbysco.llamapalooza.registry.LLamaRegistry;
 import com.mrbysco.llamapalooza.registry.LLamaTables;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.EntityLootSubProvider;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.stream.Stream;
 
@@ -49,8 +49,8 @@ public class LLamaLootProvider {
 		}
 
 		@Override
-		protected Stream<EntityType<?>> getKnownEntityTypes() {
-			return LLamaRegistry.ENTITY_TYPES.getEntries().stream().map(DeferredHolder::get);
+		protected Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes() {
+			return LLamaRegistry.ENTITY_TYPES.getEntries().stream().map(holder -> holder);
 		}
 	}
 
