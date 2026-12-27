@@ -84,7 +84,7 @@ public class LootLlama extends Llama {
 	}
 
 	public void setLootSpeed(int growth) {
-		this.entityData.set(SPEED_ID, Mth.clamp(growth, 0, getMaxLootSpeed()));
+		this.entityData.set(SPEED_ID, Math.clamp(growth, 0, getMaxLootSpeed()));
 	}
 
 	public int getMaxLootSpeed() {
@@ -96,7 +96,7 @@ public class LootLlama extends Llama {
 	}
 
 	public void setLootGain(int gain) {
-		this.entityData.set(GAIN_ID, Mth.clamp(gain, 0, getMaxLootGain()));
+		this.entityData.set(GAIN_ID, Math.clamp(gain, 0, getMaxLootGain()));
 	}
 
 	public int getMaxLootGain() {
@@ -108,7 +108,7 @@ public class LootLlama extends Llama {
 	}
 
 	public void setLootStrength(int strength) {
-		this.entityData.set(STRENGTH_ID, Mth.clamp(strength, 0, getMaxLootStrength()));
+		this.entityData.set(STRENGTH_ID, Math.clamp(strength, 0, getMaxLootStrength()));
 	}
 
 	public int getMaxLootStrength() {

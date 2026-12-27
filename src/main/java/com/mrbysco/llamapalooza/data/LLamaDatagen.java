@@ -22,7 +22,7 @@ public class LLamaDatagen {
 
 	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
-		event.createProvider(LLamaLanguageProvider::new);
-		event.createProvider(LlamaModelProvider::new);
+		event.addProvider(LLamaLanguageProvider::new);
+		event.addProvider(LlamaModelProvider::new);
 	}
 }
