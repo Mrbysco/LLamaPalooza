@@ -1,6 +1,7 @@
 package com.mrbysco.llamapalooza;
 
 import com.mojang.logging.LogUtils;
+import com.mrbysco.llamapalooza.compat.top.TOPCompat;
 import com.mrbysco.llamapalooza.config.LLamaConfig;
 import com.mrbysco.llamapalooza.entity.LootLlama;
 import com.mrbysco.llamapalooza.registry.LLamaRegistry;
@@ -10,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
@@ -43,9 +45,9 @@ public class LlamaPalooza {
 	}
 
 	public void sendImc(InterModEnqueueEvent event) {
-//		if (ModList.get().isLoaded("theoneprobe")) {
-//			TOPCompat.register();
-//		}
+		if (ModList.get().isLoaded("theoneprobe")) {
+			TOPCompat.register();
+		}
 	}
 
 	public void registerEntityAttributes(EntityAttributeCreationEvent event) {
