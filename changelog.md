@@ -1,1 +1,1 @@
-* Update 26.3
+* Actually register the One Probe compatibility
