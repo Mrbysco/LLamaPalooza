@@ -3,27 +3,26 @@ package com.mrbysco.llamapalooza.data;
 import com.mrbysco.llamapalooza.data.client.LLamaLanguageProvider;
 import com.mrbysco.llamapalooza.data.client.LlamaModelProvider;
 import com.mrbysco.llamapalooza.data.server.LLamaLootProvider;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-
-import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 @EventBusSubscriber
 public class LLamaDatagen {
 	@SubscribeEvent
+	static void onGatherRegistries(GatherDataRegistryEntriesEvent event) {
+		event.lootTable(
+				new LootTableProvider.SubProviderEntry(LLamaLootProvider.LLamaGiftLoot::new, LootContextParamSets.GIFT),
+				new LootTableProvider.SubProviderEntry(LLamaLootProvider.LLamaEntityLoot::new, LootContextParamSets.ENTITY)
+		);
+	}
+
+	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
-		DataGenerator generator = event.getGenerator();
-		PackOutput packOutput = generator.getPackOutput();
-		CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-
-		generator.addProvider(true, new LLamaLootProvider(packOutput, lookupProvider));
-
-		generator.addProvider(true, new LLamaLanguageProvider(packOutput));
-		generator.addProvider(true, new LlamaModelProvider(packOutput));
-
+		event.createProvider(LLamaLanguageProvider::new);
+		event.createProvider(LlamaModelProvider::new);
 	}
 }

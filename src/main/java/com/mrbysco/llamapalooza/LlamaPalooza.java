@@ -24,7 +24,7 @@ public class LlamaPalooza {
 	public static final Logger LOGGER = LogUtils.getLogger();
 
 	public LlamaPalooza(IEventBus eventBus, ModContainer container, Dist dist) {
-		container.registerConfig(ModConfig.Type.COMMON, LLamaConfig.commonSpec);
+		container.registerConfig(ModConfig.Type.LOCAL, LLamaConfig.commonSpec);
 		eventBus.register(LLamaConfig.class);
 
 		eventBus.addListener(this::sendImc);

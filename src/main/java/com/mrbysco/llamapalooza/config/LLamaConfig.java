@@ -31,7 +31,6 @@ public class LLamaConfig {
 							LLamaTables.ORES.identifier().toString()
 					};
 
-
 			lootTables = builder
 					.comment("The list of loot tables known to the mod (Syntax: namespace:loot_table_name, e.g. minecraft:chests/simple_dungeon)")
 					.defineListAllowEmpty(List.of("tables"), () -> List.of(tables), String::new, o -> (o instanceof String));

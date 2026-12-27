@@ -2,15 +2,14 @@ package com.mrbysco.llamapalooza.data.server;
 
 import com.mrbysco.llamapalooza.registry.LLamaRegistry;
 import com.mrbysco.llamapalooza.registry.LLamaTables;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.EntityLootSubProvider;
-import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -18,29 +17,18 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.TagEntry;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
-public class LLamaLootProvider extends LootTableProvider {
-	public LLamaLootProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-		super(packOutput, Set.of(), List.of(
-				new SubProviderEntry(LLamaGiftLoot::new, LootContextParamSets.GIFT),
-				new SubProviderEntry(LLamaEntityLoot::new, LootContextParamSets.ENTITY)
-		), lookupProvider);
-	}
+public class LLamaLootProvider {
 
-	private static class LLamaEntityLoot extends EntityLootSubProvider {
-		protected LLamaEntityLoot(HolderLookup.Provider provider) {
-			super(FeatureFlags.REGISTRY.allFlags(), provider);
+	public static class LLamaEntityLoot extends EntityLootSubProvider {
+		public LLamaEntityLoot(Context context) {
+			super(FeatureFlags.REGISTRY.allFlags(), context);
 		}
 
 		@Override
@@ -50,11 +38,11 @@ public class LLamaLootProvider extends LootTableProvider {
 					LootTable.lootTable()
 							.withPool(
 									LootPool.lootPool()
-											.setRolls(ConstantValue.exactly(1.0F))
+											.setRolls(ContextIntProviders.exactly(1))
 											.add(
 													LootItem.lootTableItem(Items.LEATHER)
-															.apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
-															.apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
+															.apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 2)))
+															.apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.enchantments, ContextFloatProviders.between(0.0F, 1.0F)))
 											)
 							)
 			);
@@ -66,65 +54,69 @@ public class LLamaLootProvider extends LootTableProvider {
 		}
 	}
 
-	private static class LLamaGiftLoot implements LootTableSubProvider {
-		public LLamaGiftLoot(HolderLookup.Provider provider) {
+	public static class LLamaGiftLoot implements LootTableSubProvider {
+		private final LootTableSubProvider.Context output;
+		private final HolderGetter<Item> items;
 
+		public LLamaGiftLoot(LootTableSubProvider.Context output) {
+			this.output = output;
+			this.items = output.lookup(Registries.ITEM);
 		}
 
 		@Override
-		public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
-			consumer.accept(LLamaTables.GENERAL, LootTable.lootTable()
-					.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+		public void run() {
+			this.output.accept(LLamaTables.GENERAL, LootTable.lootTable()
+					.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
 							.name("main")
-							.add(TagEntry.expandTag(ItemTags.DIRT).setWeight(10)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(ItemTags.DIRT)).setWeight(10)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 16)))
 							)
-							.add(TagEntry.expandTag(ItemTags.LOGS).setWeight(8)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(ItemTags.LOGS)).setWeight(8)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 4)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.GRAVELS).setWeight(8)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.GRAVELS.item())).setWeight(8)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 16)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.COBBLESTONES).setWeight(8)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.COBBLESTONES.item())).setWeight(8)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 16)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.SANDS).setWeight(6)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.SANDS.item())).setWeight(6)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 16)))
 							)
 							.add(LootItem.lootTableItem(Items.CLAY).setWeight(5)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F)))
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 4)))
 							)
 					)
 			);
-			consumer.accept(LLamaTables.ORES, LootTable.lootTable()
-					.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+			this.output.accept(LLamaTables.ORES, LootTable.lootTable()
+					.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
 							.name("main")
-							.add(TagEntry.expandTag(Tags.Items.ORES_COAL).setWeight(20)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 6.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_COAL.item())).setWeight(20)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 6)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_IRON).setWeight(18)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_IRON.item())).setWeight(18)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 5)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_COPPER).setWeight(15)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_COPPER.item())).setWeight(15)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 5)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_GOLD).setWeight(10)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_GOLD.item())).setWeight(10)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 4)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_LAPIS).setWeight(8)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_LAPIS.item())).setWeight(8)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_REDSTONE).setWeight(8)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_REDSTONE.item())).setWeight(8)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_QUARTZ).setWeight(6)
-									.apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_QUARTZ.item())).setWeight(6)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_EMERALD).setWeight(5)
-									.apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_EMERALD.item())).setWeight(5)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(1)))
 							)
-							.add(TagEntry.expandTag(Tags.Items.ORES_DIAMOND).setWeight(4)
-									.apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+							.add(TagEntry.expandTag(items.getOrThrow(Tags.BlockItems.ORES_DIAMOND.item())).setWeight(4)
+									.apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(1)))
 							)
 					)
 			);

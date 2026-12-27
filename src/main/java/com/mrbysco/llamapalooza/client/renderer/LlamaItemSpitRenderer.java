@@ -31,10 +31,10 @@ public class LlamaItemSpitRenderer extends EntityRenderer<LlamaItemSpit, LlamaIt
 	public void submit(LlamaItemSpitRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
 		poseStack.pushPose();
 		poseStack.translate(0.0F, 0.15F, 0.0F);
-		poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-		poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
+		poseStack.rotateDegrees(Axis.YP, state.yRot - 90.0F);
+		poseStack.rotateDegrees(Axis.ZP, state.xRot);
 		submitNodeCollector.submitModel(
-				this.model, state, poseStack, LLAMA_SPIT_LOCATION, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
+				this.model, state, poseStack, LLAMA_SPIT_LOCATION, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor
 		);
 
 		for (ItemStackRenderState itemState : state.items) {
